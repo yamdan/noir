@@ -315,6 +315,7 @@ impl<T, let MaxLen: u32> BoundedVec<T, MaxLen> {
     /// assert(v2.storage() == [1, 2, 3, 0, 0, 0, 0]);
     /// ```
     pub fn extend_from_bounded_vec<let Len: u32>(&mut self, vec: BoundedVec<T, Len>) {
+        let zeroed = crate::mem::zeroed();
         let append_len = vec.len();
         let new_len = self.len + append_len;
         assert(new_len <= MaxLen, "extend_from_bounded_vec out of bounds");
@@ -325,8 +326,10 @@ impl<T, let MaxLen: u32> BoundedVec<T, MaxLen> {
             }
         } else {
             for i in 0..Len {
-                if i < append_len {
-                    self.storage[self.len + i] = vec.get_unchecked(i);
+                self.storage[self.len + i] = if i < append_len {
+                    vec.get_unchecked(i)
+                } else {
+                    zeroed
                 }
             }
         }
